@@ -1,0 +1,8 @@
+torch
+transformers
+sentencepiece
+scikit-learn
+pandas
+numpy
+streamlit
+watchdog

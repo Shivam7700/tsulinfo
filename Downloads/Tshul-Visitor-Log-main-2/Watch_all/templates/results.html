@@ -1,0 +1,319 @@
+
+<!-- 
+============================================================================
+FILE 2: templates/results.html
+============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP Results - {{ source_file }}</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .nav-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .stat-card h3 { 
+            font-size: 0.9rem; 
+            opacity: 0.9; 
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .stat-card .value { 
+            font-size: 2.5rem; 
+            font-weight: bold; 
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .section-title {
+            color: #667eea;
+            margin: 40px 0 25px 0;
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .viz-row-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .viz-row-full {
+            margin-bottom: 30px;
+        }
+        
+        .viz-card {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            overflow: visible;
+        }
+        
+        .viz-card .js-plotly-plot,
+        .viz-card .plotly,
+        .viz-card > div {
+            width: 100% !important;
+        }
+        
+        .viz-card-standard { height: 500px; }
+        .viz-card-medium { height: 570px; }
+        .viz-card-large { height: 670px; }
+        .viz-card-xlarge { height: 770px; }
+        
+        .download-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 40px 0 0 0;
+            text-align: center;
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        .download-btn:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        @media (max-width: 1400px) {
+            .viz-row-2col { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .viz-card-standard, .viz-card-medium, .viz-card-large, .viz-card-xlarge {
+                height: auto;
+                min-height: 400px;
+            }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Analysis Results</h1>
+        <p class="subtitle">{{ source_file }}</p>
+
+        <div class="nav-bar">
+            <a href="/" class="nav-btn">← Back to Home</a>
+            <a href="/data_table/{{ result_id }}" class="nav-btn">📋 View Data Table</a>
+            <a href="/download_csv/{{ result_id }}" class="nav-btn">💾 Download CSV</a>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Records</h3>
+                <div class="value">{{ total_records }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Positive</h3>
+                <div class="value">{{ sentiment_counts.get('सकारात्मक (Positive)', 0) }}</div>
+                <div class="label">{{ "%.1f"|format((sentiment_counts.get('सकारात्मक (Positive)', 0) / total_records * 100) if total_records > 0 else 0) }}%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Neutral</h3>
+                <div class="value">{{ sentiment_counts.get('तटस्थ (Neutral)', 0) }}</div>
+                <div class="label">{{ "%.1f"|format((sentiment_counts.get('तटस्थ (Neutral)', 0) / total_records * 100) if total_records > 0 else 0) }}%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Negative</h3>
+                <div class="value">{{ sentiment_counts.get('नकारात्मक (Negative)', 0) }}</div>
+                <div class="label">{{ "%.1f"|format((sentiment_counts.get('नकारात्मक (Negative)', 0) / total_records * 100) if total_records > 0 else 0) }}%</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Stars</h3>
+                <div class="value">{{ "%.1f"|format(avg_stars) }} ⭐</div>
+            </div>
+            <div class="stat-card">
+                <h3>Avg Confidence</h3>
+                <div class="value">{{ "%.1f"|format(avg_confidence * 100) }}%</div>
+            </div>
+        </div>
+
+        <!-- SENTIMENT ANALYSIS -->
+        <h2 class="section-title">😊 Sentiment Analysis</h2>
+        <div class="viz-row-2col">
+            {% if 'sentiment_pie' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.sentiment_pie|safe }}</div>
+            {% endif %}
+            {% if 'star_bar' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.star_bar|safe }}</div>
+            {% endif %}
+        </div>
+        <div class="viz-row-2col">
+            {% if 'sentiment_confidence_box' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.sentiment_confidence_box|safe }}</div>
+            {% endif %}
+            {% if 'sentiment_by_gender' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.sentiment_by_gender|safe }}</div>
+            {% endif %}
+        </div>
+
+        <!-- CATEGORY ANALYSIS -->
+        <h2 class="section-title">📂 Category Analysis</h2>
+        {% if 'category_bar' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-medium">{{ visualizations.category_bar|safe }}</div>
+        </div>
+        {% endif %}
+        {% if 'sentiment_by_category' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-medium">{{ visualizations.sentiment_by_category|safe }}</div>
+        </div>
+        {% endif %}
+
+        <!-- CONCERN TYPE ANALYSIS -->
+        <h2 class="section-title">⚠️ Concern Type Analysis</h2>
+        <div class="viz-row-2col">
+            {% if 'concerntype_bar' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.concerntype_bar|safe }}</div>
+            {% endif %}
+            {% if 'sentiment_by_concerntype' in visualizations %}
+            <div class="viz-card viz-card-medium">{{ visualizations.sentiment_by_concerntype|safe }}</div>
+            {% endif %}
+        </div>
+        {% if 'category_concerntype_heatmap' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-medium">{{ visualizations.category_concerntype_heatmap|safe }}</div>
+        </div>
+        {% endif %}
+
+        <!-- GEOGRAPHIC ANALYSIS -->
+        <h2 class="section-title">🗺️ Geographic Distribution</h2>
+        <div class="viz-row-2col">
+            {% if 'province_bar' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.province_bar|safe }}</div>
+            {% endif %}
+            {% if 'sentiment_by_province' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.sentiment_by_province|safe }}</div>
+            {% endif %}
+        </div>
+        {% if 'district_bar' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-large">{{ visualizations.district_bar|safe }}</div>
+        </div>
+        {% endif %}
+        {% if 'sentiment_by_district' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-large">{{ visualizations.sentiment_by_district|safe }}</div>
+        </div>
+        {% endif %}
+        {% if 'province_district_heatmap' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-xlarge">{{ visualizations.province_district_heatmap|safe }}</div>
+        </div>
+        {% endif %}
+
+        <!-- DEMOGRAPHICS -->
+        <h2 class="section-title">👥 Demographic Analysis</h2>
+        <div class="viz-row-2col">
+            {% if 'gender_pie' in visualizations %}
+            <div class="viz-card viz-card-standard">{{ visualizations.gender_pie|safe }}</div>
+            {% endif %}
+            {% if 'location_bar' in visualizations %}
+            <div class="viz-card viz-card-large">{{ visualizations.location_bar|safe }}</div>
+            {% endif %}
+        </div>
+
+        <!-- ADVANCED ANALYTICS -->
+        <h2 class="section-title">🔬 Advanced Analytics</h2>
+        {% if 'sentiment_category_matrix' in visualizations %}
+        <div class="viz-row-full">
+            <div class="viz-card viz-card-large">{{ visualizations.sentiment_category_matrix|safe }}</div>
+        </div>
+        {% endif %}
+
+        <div class="download-section">
+            <h3 style="color: #667eea; margin-bottom: 15px;">💾 Export Options</h3>
+            <a href="/download_csv/{{ result_id }}" class="download-btn">📊 Download Full Data (CSV)</a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+<!-- 

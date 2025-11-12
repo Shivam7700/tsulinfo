@@ -1,0 +1,10 @@
+indic_nlp_resources/
+genv/
+tokenized_data/
+__pycache__/
+*.pyc
+logs/
+cleaned_data/
+NLP_PIPELINEs/preview_results/*.csv
+.env
+

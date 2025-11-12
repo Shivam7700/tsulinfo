@@ -1,0 +1,254 @@
+<!-- 
+============================================================================
+FILE 1: templates/home.html
+============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP Results Preview - Home</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .badge-new {
+            background: #4CAF50;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .cumulative-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: white;
+        }
+        .cumulative-section h2 {
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        .cumulative-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .cumulative-stat {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .cumulative-stat .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .cumulative-stat .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .cumulative-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #f5576c;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .cumulative-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .pending-list {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .pending-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .pending-item:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transform: translateX(5px);
+        }
+        .pending-info h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .pending-meta {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        .view-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #666;
+        }
+        .empty-state h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        .empty-state code {
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 6px;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        .refresh-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .refresh-btn:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 NLP Analysis Pipeline</h1>
+        <p class="subtitle">Automated Processing with Real-time Visualizations</p>
+
+        <!-- CUMULATIVE SECTION -->
+        {% if cumulative_stats %}
+        <div class="cumulative-section">
+            <h2>🌟 Cumulative Analysis - All Files Combined</h2>
+            <div class="cumulative-stats">
+                <div class="cumulative-stat">
+                    <div class="value">{{ cumulative_stats.total_records }}</div>
+                    <div class="label">Total Records</div>
+                </div>
+                <div class="cumulative-stat">
+                    <div class="value">{{ cumulative_stats.file_count }}</div>
+                    <div class="label">Files Processed</div>
+                </div>
+            </div>
+            <a href="/cumulative" class="cumulative-btn">📊 View Cumulative Dashboard</a>
+        </div>
+        {% endif %}
+
+        <!-- INDIVIDUAL FILES -->
+        {% if processed_results %}
+        <div class="pending-list">
+            <h2 style="color: #667eea; margin-bottom: 20px; font-size: 1.8rem;">
+                📊 Individual File Results ({{ processed_results|length }})
+            </h2>
+            {% for result_id, result in processed_results.items() %}
+            <div class="pending-item">
+                <div class="pending-info">
+                    <h4>
+                        📄 {{ result.source_file }}
+                        <span class="status-badge badge-new">✨ Ready</span>
+                    </h4>
+                    <div class="pending-meta">
+                        <div>⏰ Processed: {{ result.processed_time[:19].replace('T', ' ') }}</div>
+                        <div>📊 Records: {{ result.dataframe|length }}</div>
+                        <div>📈 Visualizations: {{ result.visualizations|length }}</div>
+                    </div>
+                </div>
+                <a href="/results/{{ result_id }}" class="view-btn">📊 View Results</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h2>⏳ Waiting for files...</h2>
+            <p>Drop JSON files into <code>cleaned_data</code> folder</p>
+            <p style="margin-top: 20px; font-size: 1rem; color: #999;">
+                Files will be automatically detected and processed
+            </p>
+            <button class="refresh-btn" onclick="location.reload()">🔄 Refresh Page</button>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        // Auto-refresh every 10 seconds to show new results
+        setTimeout(() => location.reload(), 10000);
+    </script>
+</body>
+</html>

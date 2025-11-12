@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cumulative Data Table - All Files</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .stats-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .stats-banner div {
+            font-size: 1.1rem;
+        }
+        .stats-banner strong {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .nav-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        .filter-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-bar input {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        .filter-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .table-container {
+            max-height: 700px;
+            overflow: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .sentiment-positive { color: #4CAF50; font-weight: bold; }
+        .sentiment-negative { color: #f44336; font-weight: bold; }
+        .sentiment-neutral { color: #FFC107; font-weight: bold; }
+        .source-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Cumulative Data Table</h1>
+        <p class="subtitle">Combined data from all processed files</p>
+
+        <div class="stats-banner">
+            <div>
+                <strong>{{ total_records }}</strong>
+                Total Records
+            </div>
+            <div>
+                <strong>{{ file_count }}</strong>
+                Files Combined
+            </div>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/" class="nav-btn">← Back to Home</a>
+            <a href="/cumulative" class="nav-btn">📊 View Cumulative Visualizations</a>
+            <a href="/download_cumulative_csv" class="nav-btn">💾 Download Combined CSV</a>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="🔍 Search in table..." onkeyup="filterTable()">
+            <span style="color: #666; font-size: 0.9rem;" id="resultCount">Showing all {{ total_records }} records</span>
+        </div>
+
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Source File</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Location</th>
+                        <th>Province</th>
+                        <th>District</th>
+                        <th>Content (Preview)</th>
+                        <th>Sentiment</th>
+                        <th>Stars</th>
+                        <th>Confidence</th>
+                        <th>Category</th>
+                        <th>Cat. Conf.</th>
+                        <th>Concern Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i, row in data.iterrows() %}
+                    <tr>
+                        <td>{{ i + 1 }}</td>
+                        <td><span class="source-badge">{{ row.get('source_file', 'N/A') }}</span></td>
+                        <td>{{ row.get('fullname', 'N/A') }}</td>
+                        <td>{{ row.get('gender', 'N/A') }}</td>
+                        <td>{{ row.get('location', 'N/A') }}</td>
+                        <td>{{ row.get('province', 'N/A') }}</td>
+                        <td>{{ row.get('district', 'N/A') }}</td>
+                        <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
+                            {{ row.get('cleaned_content', '')[:100] }}...
+                        </td>
+                        <td class="sentiment-{{ 'positive' if 'सकारात्मक' in row.get('sentiment_category', '') else 'negative' if 'नकारात्मक' in row.get('sentiment_category', '') else 'neutral' }}">
+                            {{ row.get('sentiment_category', 'N/A') }}
+                        </td>
+                        <td>{{ '⭐' * row.get('sentiment_stars', 0)|int }}</td>
+                        <td>{{ "%.2f"|format(row.get('sentiment_confidence', 0)) }}</td>
+                        <td style="max-width: 200px;">{{ row.get('top_category', 'N/A') }}</td>
+                        <td>{{ "%.2f"|format(row.get('category_confidence', 0)) }}</td>
+                        <td>{{ row.get('concerntype', 'N/A') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById('dataTable');
+            const tbody = table.getElementsByTagName('tbody')[0];
+            const rows = tbody.getElementsByTagName('tr');
+            let visibleCount = 0;
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+
+                for (let j = 0; j < cells.length; j++) {
+                    const cell = cells[j];
+                    if (cell.textContent.toLowerCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (found) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+
+            document.getElementById('resultCount').textContent = 
+                `Showing ${visibleCount} of {{ total_records }} records`;
+        }
+    </script>
+</body>
+</html>

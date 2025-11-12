@@ -1,0 +1,22 @@
+{
+  "server_url": "https://visitorlog.tshul.app",
+  "api_endpoint": "/api/grievance",
+  "output_dir": "cleaned_data",
+  "monitoring_interval": 300,
+  "max_iterations": null,
+  "timeout": 10,
+  "cleaning": {
+    "preserve_numbers": true,
+    "normalize_unicode": true,
+    "remove_extra_whitespace": true,
+    "standardize_punctuation": true,
+    "remove_urls": true,
+    "remove_emails": true,
+    "normalize_devanagari_numerals": false,
+    "remove_html_tags": true,
+    "remove_excessive_punctuation": true,
+    "preserve_sentence_structure": true,
+    "min_text_length": 10,
+    "max_text_length": 10000
+  }
+}
